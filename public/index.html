@@ -752,15 +752,12 @@
         </div>
       </div>
 
-      <div class="row2">
-        <div class="form-group">
-          <div class="label"><span>Tên hiển thị (Display Name)</span></div>
-          <input class="input" id="mDisplayName" required placeholder="VD: DeepSeek V4.1 / GPT-5.4" />
+      <div class="form-group">
+        <div class="label">
+          <span>Tên Model (Model ID &amp; Hiển thị)</span>
+          <span style="font-size:11px;color:var(--muted);">Tự động tạo đủ 4 nấc Thinking Effort</span>
         </div>
-        <div class="form-group">
-          <div class="label"><span>Tên Model ID (External)</span></div>
-          <input class="input mono" id="mExternalName" required placeholder="VD: deepseek/deepseek-chat" />
-        </div>
+        <input class="input mono" id="mModelName" required placeholder="VD: deepseek/deepseek-chat hoặc code_S" />
       </div>
 
       <div class="row2">
@@ -786,28 +783,6 @@
             <option value="anthropic">anthropic</option>
             <option value="google">google</option>
             <option value="responses">responses</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row2">
-        <div class="form-group">
-          <div class="label"><span>Thinking Effort</span></div>
-          <select class="select" id="mEffort">
-            <option value="0">Off (Không suy luận)</option>
-            <option value="1">Low</option>
-            <option value="2" selected>Medium (Mặc định)</option>
-            <option value="3">High</option>
-            <option value="4">XHigh (Tối đa)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <div class="label"><span>Xếp hạng Combo</span></div>
-          <select class="select" id="mTier">
-            <option value="S">Tier S (Xịn nhất)</option>
-            <option value="A" selected>Tier A</option>
-            <option value="B">Tier B</option>
-            <option value="Fast">Tier Fast</option>
           </select>
         </div>
       </div>
@@ -1274,55 +1249,30 @@
       return;
     }
 
-    const curIcon = guessIcon(m);
-    const curTier = guessTier(m);
-    const curStep = getEffortStep(m);
-    const curLvl = EFFORT_LEVELS[curStep];
+    const curName = m.externalModelName || (m.effortGroup && m.effortGroup.displayName) || m.displayName || '';
+    const has4Efforts = m.effortGroup && models.filter(x => x.effortGroup && x.effortGroup.id === m.effortGroup.id).length >= 4;
 
     el.innerHTML = `
       <div class="form-group">
-        <div class="label"><span>Logo thương hiệu</span><span>${renderLogo(curIcon, 16)}</span></div>
-        <div class="icon-grid">
-          ${ICONS.map(ic => `<button type="button" class="ico-opt ${ic === curIcon ? 'active' : ''}" data-ico="${ic}" title="${LOGO_DEFS[ic].label}">${renderLogo(ic, 18)}</button>`).join('')}
+        <div class="label">
+          <span>Tên Model (Model ID &amp; Hiển thị)</span>
         </div>
+        <input class="input mono" id="fModelName" value="${escapeAttr(curName)}" />
       </div>
 
       <div class="form-group">
         <div class="label">
           <span>Thinking Effort</span>
-          <span class="count-pill" id="effortBadge">${curLvl.label} (${curStep}/4)</span>
+          <span class="count-pill">${has4Efforts ? 'Mặc định 4 nấc (Low → XHigh)' : escapeHtml(EFFORT_LEVELS[getEffortStep(m)].label)}</span>
         </div>
-        <div class="effort-box">
-          <input type="range" min="0" max="4" step="1" value="${curStep}" class="effort-slider" id="effortRange" />
-          <div class="effort-steps">
-            ${EFFORT_LEVELS.map(l => `<button type="button" class="effort-step-btn ${l.step === curStep ? 'active' : ''}" data-step="${l.step}">${l.label}</button>`).join('')}
-          </div>
-          <div id="effortDesc" style="font-size:11.5px;color:var(--muted);margin-top:7px;">${curLvl.desc}</div>
-        </div>
+        ${has4Efforts
+          ? '<div style="font-size:12px;color:var(--text-secondary);background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">Model đã có sẵn đủ 4 nấc: <strong>Low · Medium · High · XHigh</strong></div>'
+          : '<button type="button" class="btn sm ok" id="btnExpand4Efforts" style="width:100%;">Tạo đủ 4 nấc Thinking Effort</button>'}
       </div>
 
-      <div class="row2">
-        <div class="form-group">
-          <div class="label"><span>Tên hiển thị</span></div>
-          <input class="input" id="fDisplayName" value="${escapeAttr(m.displayName || '')}" />
-        </div>
-        <div class="form-group">
-          <div class="label"><span>Xếp hạng Combo</span></div>
-          <select class="select" id="fTier">
-            ${TIERS.map(t => `<option value="${t}" ${t === curTier ? 'selected' : ''}>Tier ${t}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-
-      <div class="row2">
-        <div class="form-group">
-          <div class="label"><span>Model ID ngoài (External)</span></div>
-          <input class="input mono" id="fExternal" value="${escapeAttr(m.externalModelName || '')}" />
-        </div>
-        <div class="form-group">
-          <div class="label"><span>Slug định danh (models/...)</span></div>
-          <input class="input mono" id="fName" value="${escapeAttr(m.name || '')}" />
-        </div>
+      <div class="form-group">
+        <div class="label"><span>Slug định danh (models/...)</span></div>
+        <input class="input mono" id="fName" value="${escapeAttr(m.name || '')}" />
       </div>
 
       <div class="row2">
@@ -1370,38 +1320,57 @@
       </div>
     `;
 
-    el.querySelectorAll('.ico-opt').forEach(btn => {
-      btn.onclick = () => {
-        m.icon = btn.dataset.ico;
+    const expandBtn = document.getElementById('btnExpand4Efforts');
+    if (expandBtn) {
+      expandBtn.onclick = () => {
+        const baseName = (m.externalModelName || m.displayName || 'model').trim();
+        const gid = baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('grp-' + Date.now());
+        const baseSlug = gid;
+        const tiers = [
+          { suf: 'low', label: 'Low' },
+          { suf: 'medium', label: 'Medium' },
+          { suf: 'high', label: 'High' },
+          { suf: 'xhigh', label: 'XHigh' }
+        ];
+        const clones = tiers.map((t) => ({
+          ...JSON.parse(JSON.stringify(m)),
+          name: `models/${baseSlug}-${t.suf}`,
+          displayName: `${baseName} (${t.label})`,
+          externalModelName: baseName,
+          supportsThinking: true,
+          reasoningEffort: t.suf,
+          effortGroup: { id: gid, displayName: baseName, suffix: t.suf, label: t.label }
+        }));
+        models.splice(selectedIndex, 1, ...clones);
         setDirty(true);
+        renderProviders();
         renderModels();
         renderEditor();
+        showToast(`Đã tạo đủ 4 nấc cho ${baseName}`);
       };
-    });
-
-    const rangeEl = document.getElementById('effortRange');
-    const setStep = (s) => {
-      applyEffortStep(m, Number(s));
-      setDirty(true);
-      renderModels();
-      renderEditor();
-    };
-    rangeEl.oninput = () => {
-      const l = EFFORT_LEVELS[Number(rangeEl.value)];
-      document.getElementById('effortBadge').textContent = `${l.label} (${l.step}/4)`;
-      document.getElementById('effortDesc').textContent = l.desc;
-    };
-    rangeEl.onchange = () => setStep(rangeEl.value);
-    el.querySelectorAll('.effort-step-btn').forEach(b => {
-      b.onclick = () => setStep(b.dataset.step);
-    });
+    }
 
     const bindText = (id, fn) => {
       const inp = document.getElementById(id);
       inp.oninput = () => { fn(inp.value); setDirty(true); };
     };
-    bindText('fDisplayName', v => { m.displayName = v; });
-    bindText('fExternal', v => { m.externalModelName = v; });
+    bindText('fModelName', v => {
+      const val = v;
+      if (m.effortGroup && m.effortGroup.id) {
+        const gid = m.effortGroup.id;
+        for (const item of models) {
+          if (item.effortGroup && item.effortGroup.id === gid) {
+            item.externalModelName = val;
+            item.effortGroup.displayName = val;
+            item.displayName = item.effortGroup.label ? `${val} (${item.effortGroup.label})` : val;
+          }
+        }
+      } else {
+        m.externalModelName = val;
+        m.displayName = val;
+      }
+      renderModels();
+    });
     bindText('fName', v => { m.name = v.startsWith('models/') ? v : 'models/' + v.replace(/^models\//, ''); });
     bindText('fApiUrl', v => { m.apiUrl = v; });
     bindText('fApiKey', v => { m.apiKey = v.trim() || (m.hasApiKey ? '__KEEP__' : ''); });
@@ -1424,7 +1393,6 @@
       btn.textContent = show ? 'Ẩn' : 'Hiện';
     };
 
-    document.getElementById('fTier').onchange = (e) => { m.tier = e.target.value; setDirty(true); renderModels(); };
     document.getElementById('fProvider').onchange = (e) => { m.provider = e.target.value; setDirty(true); renderProviders(); renderModels(); };
     document.getElementById('fFormat').onchange = (e) => { m.apiFormat = e.target.value; setDirty(true); };
     document.getElementById('fEnabled').onchange = (e) => { m.enabled = e.target.checked; setDirty(true); renderProviders(); renderModels(); };
@@ -1457,12 +1425,9 @@
   const addForm = document.getElementById('addForm');
   const mApiUrl = document.getElementById('mApiUrl');
   const mApiKey = document.getElementById('mApiKey');
-  const mDisplayName = document.getElementById('mDisplayName');
-  const mExternalName = document.getElementById('mExternalName');
+  const mModelName = document.getElementById('mModelName');
   const mProvider = document.getElementById('mProvider');
   const mFormat = document.getElementById('mFormat');
-  const mEffort = document.getElementById('mEffort');
-  const mTier = document.getElementById('mTier');
   const mVision = document.getElementById('mVision');
   const mEnabled = document.getElementById('mEnabled');
 
@@ -1496,16 +1461,13 @@
     mApiKey.value = '';
     mApiKey.type = 'password';
     document.getElementById('btnToggleAddKey').textContent = 'Hiện';
-    mDisplayName.value = '';
-    mExternalName.value = '';
+    mModelName.value = '';
     mFormat.value = 'openai';
-    mEffort.value = '2';
-    mTier.value = 'A';
     mVision.checked = false;
     mEnabled.checked = true;
     syncPresetHighlight();
     addModal.showModal();
-    setTimeout(() => mDisplayName.focus(), 40);
+    setTimeout(() => mModelName.focus(), 40);
   }
 
   document.getElementById('btnToggleAddKey').onclick = () => {
@@ -1520,43 +1482,53 @@
   addForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const apiUrl = mApiUrl.value.trim();
-    const displayName = mDisplayName.value.trim();
-    const externalModelName = mExternalName.value.trim();
-    if (!apiUrl || !displayName || !externalModelName) {
-      showToast('Vui lòng nhập đầy đủ API URL, Tên hiển thị và Model ID');
+    const modelName = mModelName.value.trim();
+    if (!apiUrl || !modelName) {
+      showToast('Vui lòng nhập đầy đủ API URL và Tên Model');
       return;
     }
 
-    const slug = externalModelName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('model-' + Date.now());
-    const uniqueSuffix = models.some(x => x.name === 'models/' + slug) ? '-' + Math.floor(Math.random() * 900 + 100) : '';
-    const step = Number(mEffort.value);
-    const lvl = EFFORT_LEVELS[step] || EFFORT_LEVELS[2];
+    const baseSlug = modelName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('model-' + Date.now());
+    const uniq = models.some(x => x.name && x.name.startsWith('models/' + baseSlug + '-')) ? ('-' + Math.floor(Math.random() * 900 + 100)) : '';
+    const groupId = baseSlug + uniq;
+    const icon = guessIcon({ displayName: modelName, externalModelName: modelName, apiUrl, provider: mProvider.value });
+    const effortTiers = [
+      { suffix: 'low', label: 'Low' },
+      { suffix: 'medium', label: 'Medium' },
+      { suffix: 'high', label: 'High' },
+      { suffix: 'xhigh', label: 'XHigh' }
+    ];
 
-    const newM = {
-      name: `models/${slug}${uniqueSuffix}`,
-      displayName,
+    const created = effortTiers.map((t) => ({
+      name: `models/${groupId}-${t.suffix}`,
+      displayName: `${modelName} (${t.label})`,
       provider: mProvider.value,
       apiUrl,
       apiKey: mApiKey.value.trim(),
       apiFormat: mFormat.value,
-      externalModelName,
+      externalModelName: modelName,
       enabled: mEnabled.checked,
       supportsVision: mVision.checked,
-      supportsThinking: step > 0,
-      reasoningEffort: lvl.key,
-      tier: mTier.value,
-      icon: detectGroup({ apiUrl, provider: mProvider.value }).icon
-    };
+      supportsThinking: true,
+      reasoningEffort: t.suffix,
+      effortGroup: {
+        id: groupId,
+        displayName: modelName,
+        suffix: t.suffix,
+        label: t.label
+      },
+      icon
+    }));
 
-    models.unshift(newM);
-    activeProviderKey = detectGroup(newM).key;
+    models.unshift(...created);
+    activeProviderKey = detectGroup(created[0]).key;
     selectedIndex = 0;
     setDirty(true);
     addModal.close();
     renderProviders();
     renderModels();
     renderEditor();
-    showToast(`Đã thêm "${displayName}" (bấm Lưu lên Antigravity để áp dụng)`);
+    showToast(`Đã thêm "${modelName}" với đủ 4 nấc Thinking Effort`);
   });
 
   async function loadModels() {

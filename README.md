@@ -1,25 +1,20 @@
 # Design Model
 
-Giao diện web 3 cột giúp quản lý **Providers**, **API Endpoint URL**, **Combo Fallback (Xịn → Yếu)**, **Thinking Effort 5 nấc**, **Logo SVG thương hiệu**, và xuất cấu hình cho nhiều CLI/IDE (**Antigravity**, **OpenCode**, **Codex**, **Claude Code**).
+Giao diện web 3 cột giúp quản lý **Providers**, **API Endpoint URL**, **Combo Fallback (Xịn → Yếu)**, tự động tạo đủ **4 nấc Thinking Effort** (`Low / Medium / High / XHigh`), và xuất cấu hình cho nhiều CLI/IDE (**Antigravity**, **OpenCode**, **Codex**, **Claude Code**).
 
 ![Design Model Workspace](docs/demo.png)
 
 ---
 
-## Tính năng chính
+## Setup nhanh bằng PowerShell (Windows)
 
-- **Bố cục 3 cột trực quan:**
-  1. **Providers:** Tự động gom nhóm các model theo Gateway / Endpoint (`OmniRoute`, `OFM`, `FreeLLMAPI`, `OpenRouter`, `Hugging Face`, `Ollama`, hoặc custom host).
-  2. **Danh sách Model & Combo Xịn → Yếu:** Sắp xếp thứ tự ưu tiên, nối chuỗi `fallbackModels` hoặc gom Top 4 model thành Submenu Thinking Effort.
-  3. **Inspector & Thinking Effort:** Chọn **20 logo SVG thương hiệu**, kéo thanh **Thinking Effort 5 nấc** (`Off`, `Low`, `Medium`, `High`, `XHigh`), chỉnh API URL bằng preset hoặc nhập tay, ẩn/hiện API Key.
-- **Hộp thoại `+ Thêm Model / Provider`:** Chọn nhanh URL có sẵn hoặc nhập Endpoint URL bất kỳ, nhập API Key, Tên hiển thị, Model ID, Format (`openai`, `anthropic`, `google`, `responses`), Vision.
-- **Hỗ trợ đa CLI / IDE:** Chuyển đổi target ở thanh trên cùng để lưu thẳng vào `custom_models.json` của **Antigravity** hoặc xuất cấu hình JSON/TOML cho **OpenCode**, **Codex**, **Claude Code**.
+Chạy một lệnh duy nhất trong PowerShell (tự kiểm tra Node.js >= 18, tải repo và mở trình duyệt tại `http://127.0.0.1:8888`):
 
----
+```powershell
+irm https://raw.githubusercontent.com/vinh0407/design-model/main/setup.ps1 | iex
+```
 
-## Cài đặt & Khởi chạy
-
-Yêu cầu: **Node.js >= 18** (không cần cài thêm thư viện ngoài — zero dependencies).
+Hoặc tải về và chạy thủ công:
 
 ```bash
 git clone https://github.com/vinh0407/design-model.git
@@ -37,28 +32,19 @@ Mở trình duyệt tại: `http://127.0.0.1:8888`
 | `HOST` | `127.0.0.1` | Địa chỉ bind server |
 | `CUSTOM_MODELS_FILE` | `~/.gemini/antigravity/custom_models.json` | Đường dẫn file cấu hình model |
 
-Ví dụ chạy trên cổng khác:
-
-```bash
-PORT=9000 npm start
-```
-
 ---
 
 ## Hướng dẫn sử dụng nhanh
 
 1. **Thêm Model / Provider mới:**
-   - Nhấn **`+ Thêm Model / Provider`** ở góc trên (hoặc **`+ Thêm vào Provider này`** ở cột giữa để điền sẵn URL của provider đang chọn).
-   - Chọn nhanh một **API Endpoint URL** có sẵn (OmniRoute, OFM, FreeLLMAPI, OpenRouter, Hugging Face, OpenAI, Ollama) hoặc tự nhập URL mới.
-   - Nhập **API Key**, **Tên hiển thị**, **Model ID** và nhấn **Thêm Model**.
-2. **Chỉnh Logo & Thinking Effort:**
-   - Nhấn vào một model ở cột giữa để mở bảng chỉnh bên phải.
-   - Chọn **Logo thương hiệu** (SVG) và kéo thanh **Thinking Effort** qua 5 nấc (`Off` → `XHigh`).
-3. **Sắp xếp Combo Xịn → Yếu:**
-   - Dùng nút `▲` / `▼` để đổi thứ tự hoặc chọn hạng `Tier S / A / B / Fast`.
-   - Nhấn **`Nối Fallback`** để tự động gắn chuỗi `fallbackModels` từ mạnh đến nhẹ, hoặc **`Gom Submenu`** để gom 4 mức Thinking vào một nhóm.
-4. **Lưu / Xuất sang CLI & IDE:**
-   - Chọn `Target: Antigravity` → nhấn **`Lưu lên Antigravity`** để ghi an toàn (atomic write) vào `custom_models.json` (các API key đã mã hóa trước đó được giữ nguyên).
+   - Nhấn **`+ Thêm Model / Provider`** (hoặc **`+ Thêm vào Provider này`** ở cột giữa để điền sẵn URL của provider đang chọn).
+   - Chọn nhanh một **API Endpoint URL** có sẵn (OmniRoute, OFM, FreeLLMAPI, OpenRouter, Hugging Face, OpenAI, Ollama) hoặc nhập URL tùy ý.
+   - Nhập **API Key** và **Tên Model (Model ID & Hiển thị)** — hệ thống tự động tạo đủ **4 nấc Thinking Effort (`Low / Medium / High / XHigh`)** và tự nhận diện logo SVG phù hợp.
+2. **Chỉnh thông số & Nối Combo Fallback:**
+   - Nhấn vào một model ở cột giữa để chỉnh Tên Model (đồng bộ cả Model ID ngoài và Tên hiển thị), API URL, API Key hoặc bật Vision.
+   - Dùng nút `▲` / `▼` để sắp xếp thứ tự, nhấn **`Nối Fallback`** để nối chuỗi fallback từ mạnh đến nhẹ.
+3. **Lưu / Xuất sang CLI & IDE:**
+   - Chọn `Target: Antigravity` → nhấn **`Lưu lên Antigravity`** để ghi an toàn vào `custom_models.json`.
    - Chọn `Target: OpenCode` / `Codex` / `Claude Code` → nhấn **`Xuất Config`** để xem trước, copy hoặc ghi ra file cấu hình mẫu (`opencode.generated.json`, `config.generated.toml`, `settings.generated.json`).
 
 ---
