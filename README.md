@@ -2,7 +2,7 @@
 
 Giao diện web 3 cột giúp quản lý **Providers**, **API Endpoint URL**, **Combo Fallback (Xịn → Yếu)**, tự động tạo đủ **4 nấc Thinking Effort** (`Low / Medium / High / XHigh`), và xuất cấu hình cho nhiều CLI/IDE (**Antigravity**, **OpenCode**, **Codex**, **Claude Code**).
 
-![Design Model Workspace](docs/demo.png)
+![Design Model Workspace](docs/preview.png)
 
 ---
 
