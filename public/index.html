@@ -652,17 +652,11 @@
           <span class="title">Design Model</span>
           <span class="count-pill" id="statPill">Đang tải...</span>
         </div>
-        <div class="sub">Quản lý Provider, API URL, Combo Xịn → Yếu cho Antigravity · OpenCode · Codex · Claude</div>
+        <div class="sub">Quản lý Provider, API URL, Combo Xịn → Yếu và Thinking Effort cho Antigravity</div>
       </div>
     </div>
 
     <div class="top-actions">
-      <select class="select" id="targetCliSelect" style="width:auto;height:32px;font-weight:600;" title="Chọn CLI / IDE đích">
-        <option value="antigravity">Target: Antigravity</option>
-        <option value="opencode">Target: OpenCode</option>
-        <option value="codex">Target: Codex</option>
-        <option value="claude">Target: Claude Code</option>
-      </select>
       <div class="search-wrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
@@ -798,28 +792,6 @@
       <button type="submit" class="btn primary">Thêm Model</button>
     </div>
   </form>
-</dialog>
-
-<!-- Native Dialog: Export CLI Config -->
-<dialog id="cliExportModal" class="add-dialog" aria-labelledby="cliDlgTitle">
-  <div class="dlg-head">
-    <div class="dlg-title" id="cliDlgTitle">Xuất cấu hình CLI / IDE</div>
-    <button type="button" class="icon-mini" id="btnCloseCliModal" aria-label="Đóng">✕</button>
-  </div>
-  <div class="dlg-body">
-    <div class="form-group">
-      <div class="label"><span>Đường dẫn file gợi ý</span></div>
-      <input class="input mono" id="cliTargetPath" readonly />
-    </div>
-    <div class="form-group" style="margin-bottom:0;">
-      <div class="label"><span>Nội dung cấu hình</span></div>
-      <textarea id="cliExportContent" class="input mono" style="height:260px;padding:10px;resize:vertical;line-height:1.45;" readonly></textarea>
-    </div>
-  </div>
-  <div class="dlg-foot">
-    <button type="button" class="btn" id="btnCopyCli">Copy Config</button>
-    <button type="button" class="btn primary" id="btnWriteCli">Ghi file cấu hình</button>
-  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1549,11 +1521,6 @@
   }
 
   async function saveAll() {
-    const target = document.getElementById('targetCliSelect').value;
-    if (target !== 'antigravity') {
-      await openCliExport(target, false);
-      return;
-    }
     const btn = document.getElementById('btnSaveAll');
     btn.disabled = true;
     document.getElementById('saveBtnLabel').textContent = 'Đang lưu...';
@@ -1575,38 +1542,6 @@
       document.getElementById('saveBtnLabel').textContent = 'Lưu lên Antigravity';
     }
   }
-
-  const cliModal = document.getElementById('cliExportModal');
-  async function openCliExport(target, writeFile) {
-    try {
-      const r = await fetch('/__api/cli-targets/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target, models, write: Boolean(writeFile) })
-      });
-      const data = await r.json();
-      if (!r.ok || !data.ok) throw new Error(data.error || 'Export lỗi');
-      document.getElementById('cliDlgTitle').textContent = `Cấu hình ${target.toUpperCase()}`;
-      document.getElementById('cliTargetPath').value = data.targetPath || '';
-      document.getElementById('cliExportContent').value = data.content || '';
-      if (!cliModal.open) cliModal.showModal();
-      if (writeFile) showToast(`Đã ghi file cấu hình tại ${data.targetPath}`);
-    } catch (err) {
-      showToast('Lỗi xuất config: ' + (err.message || err));
-    }
-  }
-
-  document.getElementById('targetCliSelect').onchange = (e) => {
-    const v = e.target.value;
-    document.getElementById('saveBtnLabel').textContent = v === 'antigravity' ? 'Lưu lên Antigravity' : `Xuất Config ${v.toUpperCase()}`;
-  };
-  document.getElementById('btnCloseCliModal').onclick = () => cliModal.close();
-  cliModal.addEventListener('click', (e) => { if (e.target === cliModal) cliModal.close(); });
-  document.getElementById('btnCopyCli').onclick = async () => {
-    await navigator.clipboard.writeText(document.getElementById('cliExportContent').value);
-    showToast('Đã copy cấu hình vào clipboard');
-  };
-  document.getElementById('btnWriteCli').onclick = () => openCliExport(document.getElementById('targetCliSelect').value, true);
 
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
