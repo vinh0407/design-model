@@ -1,0 +1,22 @@
+{
+  "name": "design-model",
+  "version": "1.0.0",
+  "description": "Visual 3-pane manager for AI providers, custom models, combo fallback chains, thinking effort, and CLI/IDE config exports (Antigravity, OpenCode, Codex, Claude Code).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "antigravity",
+    "opencode",
+    "codex",
+    "claude-code",
+    "llm",
+    "model-manager",
+    "thinking-effort"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
