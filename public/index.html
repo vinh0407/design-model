@@ -1040,6 +1040,7 @@
   }
 
   function renderProviders() {
+    document.getElementById('statPill').textContent = `${models.length} Models`;
     const groups = getGroups();
     document.getElementById('provCount').textContent = groups.length;
     if (!activeProviderKey || !groups.some(g => g.key === activeProviderKey)) {
